@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAHIR MESHRAM // HORROR VERTICAL SLICES</title>
+<style>
+  :root {
+    --bg: #060b10;
+    --panel: #0b141d;
+    --border: #1e3a4c;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --green: #22c55e;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Courier New", Consolas, monospace;
+    overflow: hidden;
+  }
+  .scanlines {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(
+      0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px,
+      transparent 1px, transparent 3px
+    );
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; height: 100%;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 16px; background: #081018;
+    border-bottom: 1px solid var(--border); z-index: 10;
+  }
+  .brand { font-size: 14px; font-weight: bold; letter-spacing: 2px; color: var(--cyan); }
+  .brand span { color: var(--amber); }
+  .top-btns { display: flex; gap: 8px; }
+  button {
+    background: #0d1d2b; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 12px; font-family: inherit; font-size: 12px; cursor: pointer;
+    letter-spacing: 1px; transition: all 0.15s;
+  }
+  button:hover { border-color: var(--cyan); color: #fff; background: #132c40; }
+  button.active { border-color: var(--amber); color: var(--amber); }
+
+  #launcher {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; padding: 20px; overflow-y: auto;
+  }
+  .launcher-title {
+    font-size: 24px; letter-spacing: 4px; margin: 0 0 6px; color: #fff;
+    text-align: center;
+  }
+  .launcher-sub {
+    font-size: 12px; color: var(--muted); margin: 0 0 22px; text-align: center;
+  }
+  .cards {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px; width: 100%; max-width: 980px;
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+    transition: transform 0.15s, border-color 0.15s; cursor: pointer;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .card-tag { font-size: 10px; color: var(--amber); letter-spacing: 1.5px; margin-bottom: 6px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; color: #fff; letter-spacing: 1.5px; }
+  .card p { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin: 0 0 14px; }
+  .card .play-btn {
+    width: 100%; padding: 8px; text-align: center; font-weight: bold;
+    border-color: var(--cyan); color: var(--cyan);
+  }
+
+  #stage {
+    flex: 1; display: none; position: relative; background: #020406;
+    align-items: center; justify-content: center; flex-direction: column;
+  }
+  canvas {
+    display: block; background: #030609; border: 1px solid var(--border);
+    max-width: 100%; max-height: calc(100vh - 96px);
+  }
+  #hud-bar {
+    width: 100%; max-width: 900px; display: flex; justify-content: space-between;
+    align-items: center; padding: 6px 12px; font-size: 12px; color: var(--cyan);
+    background: #081018; border: 1px solid var(--border); border-top: none;
+  }
+  #overlay {
+    position: absolute; inset: 0; display: none; align-items: center;
+    justify-content: center; background: rgba(4, 8, 12, 0.86); z-index: 20;
+  }
+  .modal {
+    background: #0a141e; border: 1px solid var(--cyan); padding: 26px 30px;
+    max-width: 440px; text-align: center;
+  }
+  .modal h2 { margin: 0 0 10px; letter-spacing: 3px; }
+  .modal p { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0 0 18px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div id="app">
+  <header>
+    <div class="brand">MAHIR MESHRAM // <span>HORROR VERTICAL SLICES</span></div>
+    <div class="top-btns">
+      <button id="btnAudio" onclick="toggleAudio()">AUDIO: ON</button>
+      <button id="btnMenu" style="display:none" onclick="backToMenu()">ALL SLICES</button>
+      <button onclick="window.location.href='index.html'">BACK TO PORTFOLIO</button>
+    </div>
+  </header>
+
+  <main id="launcher">
+    <h1 class="launcher-title">SELECT PLAYABLE SLICE</h1>
+    <p class="launcher-sub">5 Self-Contained Horror Prototypes with Procedural Web Audio Sound Design // Built for Itch.io</p>
+    <div class="cards">
+      <div class="card" onclick="startGame('sector9')">
+        <div>
+          <div class="card-tag">01 // STEALTH-HORROR</div>
+          <h3>SECTOR 9</h3>
+          <p>Restore 5 Relay Breakers across dark corridors while evading BP_MonkeyMan. Your flashlight reveals the path—and exposes you to chase AI.</p>
+        </div>
+        <button class="play-btn">LAUNCH SECTOR 9</button>
+      </div>
+      <div class="card" onclick="startGame('blackwood')">
+        <div>
+          <div class="card-tag">02 // FOREST SURVIVAL</div>
+          <h3>BLACKWOOD</h3>
+          <p>Scavenge Fuse, Fuel, and Radio in fog-choked woods. Throw crimson Flares [G] to illuminate timber and distract the acoustic Stalker.</p>
+        </div>
+        <button class="play-btn">LAUNCH BLACKWOOD</button>
+      </div>
+      <div class="card" onclick="startGame('periphery')">
+        <div>
+          <div class="card-tag">03 // 2D PSYCHOLOGICAL</div>
+          <h3>THE PERIPHERY</h3>
+          <p>2D side-scrolling corridor horror. Recover 3 Fuses and escape—but never stare directly at the Peripheral Anomaly when whispers warn you.</p>
+        </div>
+        <button class="play-btn">LAUNCH PERIPHERY</button>
+      </div>
+      <div class="card" onclick="startGame('maintenance')">
+        <div>
+          <div class="card-tag">04 // CRT TERMINAL</div>
+          <h3>MAINTENANCE SHIFT</h3>
+          <p>Hold repair buttons on 4 industrial wings to hit your 06:00 AM quota. Listen for duct thuds and slam Blast Doors [SPACE] before breach.</p>
+        </div>
+        <button class="play-btn">LAUNCH SHIFT</button>
+      </div>
+      <div class="card" onclick="startGame('subcranial')">
+        <div>
+          <div class="card-tag">05 // 1-BIT CLAUSTROPHOBIA</div>
+          <h3>SUB-CRANIAL</h3>
+          <p>1-bit cave descent. Hold [SPACE] to Exhale and shrink your chest hitbox through impossible limestone pinch points while managing panic.</p>
+        </div>
+        <button class="play-btn">LAUNCH SUB-CRANIAL</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="stage">
+    <canvas id="gameCanvas" width="900" height="520"></canvas>
+    <div id="hud-bar">
+      <div id="hudLeft">STATUS: STANDBY</div>
+      <div id="hudRight">CONTROLS: WASD</div>
+    </div>
+    <div id="overlay">
+      <div class="modal">
+        <h2 id="ovTitle">SIGNAL LOST</h2>
+        <p id="ovBody"></p>
+        <div class="modal-actions">
+          <button onclick="restartCurrent()">RETRY SLICE</button>
+          <button onclick="backToMenu()">ALL GAMES</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ============================================================================
+// PROCEDURAL WEB AUDIO HORROR SOUND ENGINE (ZERO EXTERNAL ASSETS)
+// ============================================================================
+const SFX = {
+  ctx: null,
+  enabled: true,
+  droneNode: null,
+  droneGain: null,
+  init() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  startDrone(freq = 52) {
+    this.stopDrone();
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    osc.type = 'sawtooth'; osc.frequency.value = freq;
+    osc2.type = 'sine'; osc2.frequency.value = freq * 1.5;
+    filter.type = 'lowpass'; filter.frequency.value = 140;
+    gain.gain.value = 0.045;
+    osc.connect(filter); osc2.connect(filter);
+    filter.connect(gain); gain.connect(this.ctx.destination);
+    osc.start(); osc2.start();
+    this.droneNode = [osc, osc2];
+    this.droneGain = gain;
+  },
+  stopDrone() {
+    if (this.droneNode) {
+      this.droneNode.forEach(n => { try { n.stop(); } catch(e){} });
+      this.droneNode = null;
+    }
+  },
+  tone(freq, dur = 0.12, type = 'sine', vol = 0.12, slideTo = null) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g); g.connect(this.ctx.destination);
+    osc.start(now); osc.stop(now + dur);
+  },
+  noise(dur = 0.2, vol = 0.08, cutoff = 900) {
+    if (!this.enabled) return;
+    this.init();
+    if (!this.ctx) return;
+    const sr = this.ctx.sampleRate;
+    const buf = this.ctx.createBuffer(1, sr * dur, sr);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = cutoff;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, this.ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + dur);
+    src.connect(f); f.connect(g); g.connect(this.ctx.destination);
+    src.start();
+  },
+  click() { this.tone(620, 0.05, 'square', 0.08, 220); },
+  breaker() { this.tone(180, 0.22, 'sawtooth', 0.14, 90); this.noise(0.16, 0.09, 1600); },
+  heartbeat() { this.tone(64, 0.14, 'sine', 0.18, 34); },
+  scare() { this.tone(320, 0.45, 'sawtooth', 0.16, 75); this.noise(0.35, 0.12, 2200); },
+  win() { this.tone(330, 0.2, 'triangle', 0.12, 660); setTimeout(() => this.tone(660, 0.35, 'triangle', 0.12, 880), 140); }
+};
+
+function toggleAudio() {
+  SFX.enabled = !SFX.enabled;
+  document.getElementById('btnAudio').textContent = 'AUDIO: ' + (SFX.enabled ? 'ON' : 'OFF');
+  if (!SFX.enabled) SFX.stopDrone();
+  else if (activeGame) SFX.startDrone(activeGame === 'subcranial' ? 38 : 52);
+}
+
+// ============================================================================
+// ENGINE CORE & INPUT
+// ============================================================================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const hudLeft = document.getElementById('hudLeft');
+const hudRight = document.getElementById('hudRight');
+const overlay = document.getElementById('overlay');
+
+const keys = {};
+const mouse = { x: 450, y: 260, down: false };
+let activeGame = null;
+let rafId = null;
+let lastTime = 0;
+let state = {};
+
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (!keys[k] && activeGame) onKeyPress(k);
+  keys[k] = true;
+  if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+});
+window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+canvas.addEventListener('mousemove', e => {
+  const r = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left) * (canvas.width / r.width);
+  mouse.y = (e.clientY - r.top) * (canvas.height / r.height);
+});
+canvas.addEventListener('mousedown', () => { mouse.down = true; if (activeGame === 'maintenance') handleMaintenanceClick(); });
+canvas.addEventListener('mouseup', () => { mouse.down = false; });
+
+function startGame(id) {
+  activeGame = id;
+  document.getElementById('launcher').style.display = 'none';
+  document.getElementById('stage').style.display = 'flex';
+  document.getElementById('btnMenu').style.display = 'inline-block';
+  overlay.style.display = 'none';
+  SFX.init();
+  SFX.startDrone(id === 'subcranial' ? 38 : id === 'blackwood' ? 46 : 54);
+  initGameState(id);
+  lastTime = performance.now();
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
+}
+
+function restartCurrent() { if (activeGame) startGame(activeGame); }
+
+function backToMenu() {
+  activeGame = null;
+  if (rafId) cancelAnimationFrame(rafId);
+  SFX.stopDrone();
+  overlay.style.display = 'none';
+  document.getElementById('stage').style.display = 'none';
+  document.getElementById('btnMenu').style.display = 'none';
+  document.getElementById('launcher').style.display = 'flex';
+}
+
+function endGame(won, title, body) {
+  state.over = true;
+  document.getElementById('ovTitle').textContent = title;
+  document.getElementById('ovTitle').style.color = won ? '#22c55e' : '#ef4444';
+  document.getElementById('ovBody').textContent = body;
+  overlay.style.display = 'flex';
+  if (won) SFX.win(); else SFX.scare();
+}
+
+function rectHit(x, y, r, b) {
+  const cx = Math.max(b.x, Math.min(x, b.x + b.w));
+  const cy = Math.max(b.y, Math.min(y, b.y + b.h));
+  const dx = x - cx, dy = y - cy;
+  return (dx * dx + dy * dy) < (r * r);
+}
+
+function dist(x1, y1, x2, y2) { return Math.hypot(x2 - x1, y2 - y1); }
+
+function segBlocked(x1, y1, x2, y2, walls) {
+  const steps = 18;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    const px = x1 + (x2 - x1) * t;
+    const py = y1 + (y2 - y1) * t;
+    for (const w of walls) {
+      if (px >= w.x && px <= w.x + w.w && py >= w.y && py <= w.y + w.h) return true;
+    }
+  }
+  return false;
+}
+
+// ============================================================================
+// INIT EACH OF THE 5 HORROR SLICES
+// ============================================================================
+function initGameState(id) {
+  if (id === 'sector9') {
+    state = {
+      over: false, t: 0, msg: 'RESTORE 5 RELAY BREAKERS. FLASHLIGHT ATTRACTS BP_MONKEYMAN.',
+      p: { x: 75, y: 260, r: 11, stamina: 100, light: true, hidden: false, ang: 0 },
+      walls: [
+        {x:0,y:0,w:900,h:18},{x:0,y:502,w:900,h:18},{x:0,y:0,w:18,h:520},{x:882,y:0,w:18,h:520},
+        {x:160,y:18,w:24,h:180},{x:160,y:320,w:24,h:182},
+        {x:320,y:110,w:240,h:24},{x:320,y:385,w:240,h:24},
+        {x:320,y:134,w:24,h:100},{x:536,y:285,w:24,h:100},
+        {x:680,y:18,w:24,h:170},{x:680,y:330,w:24,h:172}
+      ],
+      relays: [
+        {x:240,y:65,on:false},{x:440,y:65,on:false},
+        {x:240,y:455,on:false},{x:440,y:455,on:false},
+        {x:770,y:85,on:false}
+      ],
+      lockers: [{x:255,y:260},{x:610,y:260}],
+      exit: {x:845,y:260},
+      ai: {
+        x: 615, y: 155, r: 13, mode: 'PATROL', speed: 78,
+        waypoints: [{x:240,y:200},{x:615,y:155},{x:615,y:360},{x:240,y:350}],
+        wpIdx: 0, lastKnown: null, searchTimer: 0, beatTimer: 0
+      }
+    };
+    hudRight.textContent = 'WASD Move | SHIFT Sprint | F Flashlight | E Relay/Hide';
+  }
+  else if (id === 'blackwood') {
+    const trees = [];
+    for (let i = 0; i < 42; i++) {
+      const tx = 70 + ((i * 197) % 760);
+      const ty = 55 + ((i * 131) % 410);
+      if (dist(tx, ty, 70, 440) > 70 && dist(tx, ty, 820, 90) > 85) trees.push({x:tx, y:ty, r:16});
+    }
+    state = {
+      over: false, t: 0, msg: 'FIND FUSE, FUEL & RADIO. THROW FLARES [G] TO DISTRACT THE STALKER.',
+      p: { x: 70, y: 440, r: 10, stamina: 100, flares: 4 },
+      trees,
+      items: [
+        {name:'FUSE', x:160, y:100, got:false},
+        {name:'FUEL', x:470, y:440, got:false},
+        {name:'RADIO', x:750, y:420, got:false}
+      ],
+      tower: { x: 825, y: 85, r: 28 },
+      flares: [],
+      ai: { x: 460, y: 240, r: 14, ang: 0, beatTimer: 0, targetFlare: null }
+    };
+    hudRight.textContent = 'WASD Move | SHIFT Sprint | G Throw Flare';
+  }
+  else if (id === 'periphery') {
+    state = {
+      over: false, t: 0, msg: 'COLLECT 3 FUSES. WHEN WHISPERS APPEAR BEHIND YOU, DO NOT TURN AROUND.',
+      p: { x: 90, y: 360, dir: 1, sanity: 100, speed: 155 },
+      fuses: [
+        {x: 340, got: false}, {x: 610, got: false}, {x: 780, got: false}
+      ],
+      exitX: 845,
+      entity: { active: false, side: -1, x: 0, timer: 4.5, warnTime: 0, stareTime: 0 }
+    };
+    hudRight.textContent = 'A / D Move & Aim Light | E Collect Fuse / Exit';
+  }
+  else if (id === 'maintenance') {
+    state = {
+      over: false, t: 0, quota: 0, power: 100, doorSealed: false,
+      breachState: 'CALM', breachTimer: 5.5, alertTimer: 0,
+      wings: [
+        {name:'WING A: COOLANT', prog:0, x:70, y:110, w:340, h:130},
+        {name:'WING B: FUSE CONDUIT', prog:0, x:490, y:110, w:340, h:130},
+        {name:'WING C: VENTILATION', prog:0, x:70, y:280, w:340, h:130},
+        {name:'WING D: FURNACE PREP', prog:0, x:490, y:280, w:340, h:130}
+      ],
+      activeWing: -1, msg: 'HOLD LEFT-CLICK ON ANY WING PANEL TO REPAIR. HOLD [SPACE] TO SEAL BLAST DOORS.'
+    };
+    hudRight.textContent = 'HOLD CLICK Repair Wing | HOLD SPACE Seal Blast Door';
+  }
+  else if (id === 'subcranial') {
+    state = {
+      over: false, t: 0, msg: 'DESCEND TO -50M. HOLD [SPACE] TO EXHALE & SQUEEZE PAST PINCH POINTS.',
+      p: { x: 80, y: 260, baseR: 15, r: 15, exhaling: false, breath: 100, panic: 0 },
+      segments: [
+        {x:0, top:160, bot:360}, {x:160, top:180, bot:340}, {x:300, top:215, bot:275},
+        {x:430, top:232, bot:268}, {x:560, top:195, bot:325}, {x:690, top:234, bot:269},
+        {x:810, top:205, bot:310}, {x:900, top:185, bot:325}
+      ],
+      beatTimer: 0
+    };
+    hudRight.textContent = 'WASD Crawl | HOLD SPACE Exhale (Shrink Hitbox)';
+  }
+}
+
+function onKeyPress(k) {
+  if (state.over) return;
+  if (activeGame === 'sector9') {
+    if (k === 'f') {
+      state.p.light = !state.p.light;
+      SFX.click();
+    }
+    if (k === 'e') {
+      // Locker toggle
+      for (const l of state.lockers) {
+        if (dist(state.p.x, state.p.y, l.x, l.y) < 34) {
+          state.p.hidden = !state.p.hidden;
+          if (state.p.hidden) state.p.light = false;
+          SFX.click();
+          state.msg = state.p.hidden ? 'HIDDEN INSIDE LOCKER. PRESS [E] TO EXIT.' : 'EXITED LOCKER.';
+          return;
+        }
+      }
+      // Relay toggle
+      for (const r of state.relays) {
+        if (!r.on && dist(state.p.x, state.p.y, r.x, r.y) < 34) {
+          r.on = true;
+          SFX.breaker();
+          const done = state.relays.filter(x => x.on).length;
+          state.msg = done === 5 ? 'ALL 5 RELAYS ONLINE! REACH THE GREEN EXTRACTION AIRLOCK!' : `RELAY ${done}/5 ONLINE. BP_MONKEYMAN HEARD THE SLAM!`;
+          state.ai.lastKnown = {x: state.p.x, y: state.p.y};
+          if (state.ai.mode === 'PATROL') { state.ai.mode = 'SEARCH'; state.ai.searchTimer = 4.0; }
+          return;
+        }
+      }
+    }
+  }
+  else if (activeGame === 'blackwood' && k === 'g') {
+    if (state.p.flares > 0) {
+      state.p.flares--;
+      const ang = Math.atan2(mouse.y - state.p.y, mouse.x - state.p.x);
+      state.flares.push({
+        x: Math.max(30, Math.min(870, state.p.x + Math.cos(ang) * 145)),
+        y: Math.max(30, Math.min(490, state.p.y + Math.sin(ang) * 145)),
+        life: 14
+      });
+      SFX.noise(0.35, 0.11, 2400);
+      state.msg = 'FLARE DEPLOYED! STALKER DRAWN TO THE LIGHT.';
+    }
+  }
+  else if (activeGame === 'periphery' && k === 'e') {
+    for (const f of state.fuses) {
+      if (!f.got && Math.abs(state.p.x - f.x) < 34) {
+        f.got = true;
+        SFX.breaker();
+        const cnt = state.fuses.filter(x => x.got).length;
+        state.msg = cnt === 3 ? 'ALL FUSES RECOVERED! REACH THE EXIT DOOR ON THE RIGHT!' : `FUSE ${cnt}/3 COLLECTED.`;
+      }
+    }
+  }
+}
+
+function handleMaintenanceClick() {
+  if (state.over || state.doorSealed) return;
+  state.activeWing = -1;
+  state.wings.forEach((w, i) => {
+    if (mouse.x >= w.x && mouse.x <= w.x + w.w && mouse.y >= w.y && mouse.y <= w.y + w.h) {
+      state.activeWing = i;
+      SFX.click();
+    }
+  });
+}
+
+// ============================================================================
+// MAIN LOOP
+// ============================================================================
+function loop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (!state.over) update(dt);
+  draw();
+  if (activeGame) rafId = requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  state.t += dt;
+  if (activeGame === 'sector9') updateSector9(dt);
+  else if (activeGame === 'blackwood') updateBlackwood(dt);
+  else if (activeGame === 'periphery') updatePeriphery(dt);
+  else if (activeGame === 'maintenance') updateMaintenance(dt);
+  else if (activeGame === 'subcranial') updateSubCranial(dt);
+}
+
+function updateSector9(dt) {
+  const p = state.p, ai = state.ai;
+  p.ang = Math.atan2(mouse.y - p.y, mouse.x - p.x);
+  if (!p.hidden) {
+    let dx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0);
+    let dy = (keys['s'] ? 1 : 0) - (keys['w'] ? 1 : 0);
+    const len = Math.hypot(dx, dy);
+    const sprinting = keys['shift'] && p.stamina > 5 && len > 0;
+    const spd = sprinting ? 190 : 118;
+    if (sprinting) p.stamina = Math.max(0, p.stamina - 34 * dt);
+    else p.stamina = Math.min(100, p.stamina + 20 * dt);
+    if (len > 0) {
+      dx /= len; dy /= len;
+      const nx = p.x + dx * spd * dt;
+      if (!state.walls.some(w => rectHit(nx, p.y, p.r, w))) p.x = nx;
+      const ny = p.y + dy * spd * dt;
+      if (!state.walls.some(w => rectHit(p.x, ny, p.r, w))) p.y = ny;
+    }
+  }
+  // AI detection (matches BP_MonkeyMan flashlight + line trace logic!)
+  const dToP = dist(ai.x, ai.y, p.x, p.y);
+  const clearLOS = !segBlocked(ai.x, ai.y, p.x, p.y, state.walls);
+  const canSee = !p.hidden && clearLOS && ((p.light && dToP < 340) || dToP < 95);
+  if (canSee) {
+    if (ai.mode !== 'CHASE') { SFX.scare(); state.msg = 'BP_MONKEYMAN SPOTTED YOUR LIGHT! KILL FLASHLIGHT [F] & BREAK LOS!'; }
+    ai.mode = 'CHASE';
+    ai.lastKnown = {x: p.x, y: p.y};
+    ai.searchTimer = 3.2;
+  } else if (ai.mode === 'CHASE') {
+    ai.mode = 'SEARCH';
+  }
+
+  let tx = ai.x, ty = ai.y;
+  if (ai.mode === 'CHASE') {
+    ai.speed = 162; tx = p.x; ty = p.y;
+  } else if (ai.mode === 'SEARCH' && ai.lastKnown) {
+    ai.speed = 120; tx = ai.lastKnown.x; ty = ai.lastKnown.y;
+    if (dist(ai.x, ai.y, tx, ty) < 16) {
+      ai.searchTimer -= dt;
+      if (ai.searchTimer <= 0) { ai.mode = 'PATROL'; state.msg = 'BP_MONKEYMAN RETURNED TO PATROL.'; }
+    }
+  } else {
+    ai.speed = 76;
+    const wp = ai.waypoints[ai.wpIdx];
+    tx = wp.x; ty = wp.y;
+    if (dist(ai.x, ai.y, tx, ty) < 14) ai.wpIdx = (ai.wpIdx + 1) % ai.waypoints.length;
+  }
+  const adx = tx - ai.x, ady = ty - ai.y, alen = Math.hypot(adx, ady);
+  if (alen > 2) {
+    const stepX = (adx / alen) * ai.speed * dt;
+    const stepY = (ady / alen) * ai.speed * dt;
+    if (!state.walls.some(w => rectHit(ai.x + stepX, ai.y, ai.r, w))) ai.x += stepX;
+    if (!state.walls.some(w => rectHit(ai.x, ai.y + stepY, ai.r, w))) ai.y += stepY;
+  }
+  if (dToP < 240) {
+    ai.beatTimer -= dt;
+    if (ai.beatTimer <= 0) { SFX.heartbeat(); ai.beatTimer = Math.max(0.28, dToP / 320); }
+  }
+  if (!p.hidden && dToP < p.r + ai.r) {
+    endGame(false, 'ELIMINATED BY BP_MONKEYMAN', 'Tip: Turn OFF your flashlight [F] around corners or hide in blue lockers [E] to break chase.');
+  }
+  const relaysOn = state.relays.filter(r => r.on).length;
+  if (relaysOn === 5 && dist(p.x, p.y, state.exit.x, state.exit.y) < 28) {
+    endGame(true, 'SECTOR 9 ESCAPED', 'All 5 Relay Breakers restored and Emergency Extraction Airlock cleared.');
+  }
+  hudLeft.textContent = `RELAYS: ${relaysOn}/5 | STAMINA: ${Math.round(p.stamina)}% | AI: ${ai.mode} | ${state.msg}`;
+}
+
+function updateBlackwood(dt) {
+  const p = state.p, ai = state.ai;
+  let dx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0);
+  let dy = (keys['s'] ? 1 : 0) - (keys['w'] ? 1 : 0);
+  const len = Math.hypot(dx, dy);
+  const sprint = keys['shift'] && p.stamina > 5 && len > 0;
+  const spd = sprint ? 185 : 112;
+  if (sprint) p.stamina = Math.max(0, p.stamina - 35 * dt);
+  else p.stamina = Math.min(100, p.stamina + 18 * dt);
+  if (len > 0) {
+    dx /= len; dy /= len;
+    const nx = Math.max(20, Math.min(880, p.x + dx * spd * dt));
+    const ny = Math.max(20, Math.min(500, p.y + dy * spd * dt));
+    if (!state.trees.some(tr => dist(nx, ny, tr.x, tr.y) < p.r + tr.r - 4)) { p.x = nx; p.y = ny; }
+  }
+  state.flares.forEach(f => f.life -= dt);
+  state.flares = state.flares.filter(f => f.life > 0);
+  for (const it of state.items) {
+    if (!it.got && dist(p.x, p.y, it.x, it.y) < 26) {
+      it.got = true; SFX.breaker();
+      state.msg = `ACQUIRED ${it.name}! HEAD TO THE FIREWATCH TOWER (TOP-RIGHT).`;
+    }
+  }
+  // Stalker attracted to flares first, else sprints/player proximity
+  let tx = 450 + Math.cos(state.t * 0.6) * 200;
+  let ty = 260 + Math.sin(state.t * 0.5) * 140;
+  let spdAI = 90;
+  if (state.flares.length > 0) {
+    tx = state.flares[0].x; ty = state.flares[0].y; spdAI = 140;
+  } else if (dist(ai.x, ai.y, p.x, p.y) < (sprint ? 310 : 185)) {
+    tx = p.x; ty = p.y; spdAI = 148;
+  }
+  const adx = tx - ai.x, ady = ty - ai.y, alen = Math.hypot(adx, ady);
+  if (alen > 4) { ai.x += (adx / alen) * spdAI * dt; ai.y += (ady / alen) * spdAI * dt; }
+  const dP = dist(ai.x, ai.y, p.x, p.y);
+  if (dP < 220) {
+    ai.beatTimer -= dt;
+    if (ai.beatTimer <= 0) { SFX.heartbeat(); ai.beatTimer = Math.max(0.3, dP / 300); }
+  }
+  if (dP < p.r + ai.r) endGame(false, 'LOST IN BLACKWOOD', 'The Stalker tracks sprint noise. Throw a Flare [G] to pull it off your trail.');
+  const gotCount = state.items.filter(i => i.got).length;
+  if (gotCount === 3 && dist(p.x, p.y, state.tower.x, state.tower.y) < 34) {
+    endGame(true, 'FIREWATCH BEACON LIT', 'All three signal parts installed. Extraction helicopter locked onto your coordinates.');
+  }
+  hudLeft.textContent = `PARTS: ${gotCount}/3 | FLARES: ${p.flares} | STAMINA: ${Math.round(p.stamina)}% | ${state.msg}`;
+}
+
+function updatePeriphery(dt) {
+  const p = state.p, en = state.entity;
+  let move = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0);
+  if (move !== 0) {
+    p.dir = move;
+    p.x = Math.max(35, Math.min(865, p.x + move * p.speed * dt));
+  }
+  // Entity spawns behind the player periodically
+  if (!en.active) {
+    en.timer -= dt;
+    if (en.timer <= 0) {
+      en.active = true;
+      en.side = -p.dir;
+      en.x = Math.max(40, Math.min(860, p.x + en.side * 170));
+      en.warnTime = 4.2;
+      en.stareTime = 0;
+      SFX.noise(0.45, 0.08, 1200);
+      state.msg = 'WHISPERS BEHIND YOU... DO NOT LOOK DIRECTLY AT IT!';
+    }
+  } else {
+    en.warnTime -= dt;
+    const lookingAt = (p.dir === 1 && en.x > p.x) || (p.dir === -1 && en.x < p.x);
+    if (lookingAt) {
+      en.stareTime += dt;
+      p.sanity = Math.max(0, p.sanity - 38 * dt);
+      if (Math.random() < 0.15) SFX.heartbeat();
+    } else {
+      p.sanity = Math.min(100, p.sanity + 6 * dt);
+    }
+    if (en.warnTime <= 0) {
+      en.active = false;
+      en.timer = 3.5 + Math.random() * 2.5;
+      state.msg = 'THE PRESENCE VANISHED. KEEP MOVING.';
+    }
+  }
+  if (p.sanity <= 0) endGame(false, 'PERIPHERAL COLLAPSE', 'You stared directly at the anomaly. Keep facing away until the whispers subside.');
+  const cnt = state.fuses.filter(f => f.got).length;
+  if (cnt === 3 && Math.abs(p.x - state.exitX) < 30) {
+    endGame(true, 'ESCAPED THE PERIPHERY', 'You resisted looking back and unlocked the apartment exit.');
+  }
+  hudLeft.textContent = `FUSES: ${cnt}/3 | SANITY: ${Math.round(p.sanity)}% | ${state.msg}`;
+}
+
+function updateMaintenance(dt) {
+  state.doorSealed = !!keys[' '];
+  if (state.doorSealed) {
+    state.power = Math.max(0, state.power - 22 * dt);
+    if (state.power <= 0) state.doorSealed = false;
+  } else {
+    state.power = Math.min(100, state.power + 10 * dt);
+    if (mouse.down && state.activeWing >= 0) {
+      const w = state.wings[state.activeWing];
+      if (w.prog < 100) {
+        w.prog = Math.min(100, w.prog + 24 * dt);
+        if (Math.random() < 0.12) SFX.tone(140 + w.prog * 2, 0.05, 'square', 0.04);
+      }
+    }
+  }
+  // Overhead duct breach state machine
+  if (state.breachState === 'CALM') {
+    state.breachTimer -= dt;
+    if (state.breachTimer <= 0) {
+      state.breachState = 'WARNING';
+      state.alertTimer = 2.4;
+      SFX.scare();
+      state.msg = 'OVERHEAD DUCT BREACH! HOLD [SPACE] TO SEAL BLAST DOORS NOW!';
+    }
+  } else if (state.breachState === 'WARNING') {
+    state.alertTimer -= dt;
+    if (state.alertTimer <= 0) {
+      if (state.doorSealed) {
+        SFX.breaker();
+        state.breachState = 'CALM';
+        state.breachTimer = 4.2 + Math.random() * 2.5;
+        state.msg = 'BREACH REPELLED! RESUME WING REPAIRS.';
+      } else {
+        endGame(false, 'SHIFT TERMINATED — DUCT BREACH', 'When the red klaxon warns of overhead scraping, hold [SPACE] to lock blast doors.');
+      }
+    }
+  }
+  const done = state.wings.filter(w => w.prog >= 100).length;
+  if (done === 4) endGame(true, '06:00 AM — SHIFT COMPLETE', 'All four industrial wings stabilized. Emergency furnace exit unlocked.');
+  hudLeft.textContent = `QUOTA: ${done}/4 WINGS | POWER: ${Math.round(state.power)}% | DUCT: ${state.breachState} | ${state.msg}`;
+}
+
+function getCaveBounds(x) {
+  const segs = state.segments;
+  for (let i = 0; i < segs.length - 1; i++) {
+    if (x >= segs[i].x && x <= segs[i+1].x) {
+      const f = (x - segs[i].x) / (segs[i+1].x - segs[i].x);
+      return {
+        top: segs[i].top + (segs[i+1].top - segs[i].top) * f,
+        bot: segs[i].bot + (segs[i+1].bot - segs[i].bot) * f
+      };
+    }
+  }
+  return {top: 185, bot: 325};
+}
+
+function updateSubCranial(dt) {
+  const p = state.p;
+  p.exhaling = !!keys[' '] && p.breath > 4;
+  if (p.exhaling) {
+    p.r = 9.5;
+    p.breath = Math.max(0, p.breath - 28 * dt);
+  } else {
+    p.r = p.baseR;
+    p.breath = Math.min(100, p.breath + 26 * dt);
+  }
+  let dx = (keys['d'] ? 1 : 0) - (keys['a'] ? 1 : 0);
+  let dy = (keys['s'] ? 1 : 0) - (keys['w'] ? 1 : 0);
+  const spd = p.exhaling ? 74 : 95;
+  const nx = Math.max(30, Math.min(875, p.x + dx * spd * dt));
+  const ny = p.y + dy * spd * dt;
+  const b = getCaveBounds(nx);
+  const scraping = (ny - p.r < b.top) || (ny + p.r > b.bot);
+  if (!scraping) {
+    p.x = nx; p.y = ny;
+    p.panic = Math.max(0, p.panic - 16 * dt);
+  } else {
+    p.panic = Math.min(100, p.panic + 38 * dt);
+    if (Math.random() < 0.2) SFX.noise(0.08, 0.06, 600);
+  }
+  if (p.panic > 25) {
+    state.beatTimer -= dt;
+    if (state.beatTimer <= 0) { SFX.heartbeat(); state.beatTimer = Math.max(0.24, 0.85 - p.panic / 160); }
+  }
+  if (p.panic >= 100) endGame(false, 'WEDGED IN LIMESTONE', 'Panic overwhelmed your breathing. Hold [SPACE] to exhale and shrink through narrow squeezes.');
+  if (p.x >= 860) endGame(true, 'CHAMBER REACHED (-50M)', 'You survived the exhale squeezes and reached the subterranean turnaround chamber.');
+  const depth = Math.round(10 + (p.x / 860) * 40);
+  hudLeft.textContent = `DEPTH: -${depth}m | BREATH: ${Math.round(p.breath)}% | PANIC: ${Math.round(p.panic)}% | ${state.msg}`;
+}
+
+// ============================================================================
+// RENDERERS
+// ============================================================================
+function draw() {
+  ctx.fillStyle = '#03060a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (activeGame === 'sector9') drawSector9();
+  else if (activeGame === 'blackwood') drawBlackwood();
+  else if (activeGame === 'periphery') drawPeriphery();
+  else if (activeGame === 'maintenance') drawMaintenance();
+  else if (activeGame === 'subcranial') drawSubCranial();
+}
+
+function drawSector9() {
+  const p = state.p, ai = state.ai;
+  // Floor grid
+  ctx.strokeStyle = '#0d1d2b'; ctx.lineWidth = 1;
+  for (let x = 0; x < 900; x += 30) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,520); ctx.stroke(); }
+  for (let y = 0; y < 520; y += 30) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(900,y); ctx.stroke(); }
+
+  // Walls
+  ctx.fillStyle = '#132638'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
+  state.walls.forEach(w => { ctx.fillRect(w.x, w.y, w.w, w.h); ctx.strokeRect(w.x, w.y, w.w, w.h); });
+
+  // Lockers
+  state.lockers.forEach(l => {
+    ctx.fillStyle = '#0e3a52'; ctx.fillRect(l.x - 14, l.y - 14, 28, 28);
+    ctx.strokeStyle = '#38bdf8'; ctx.strokeRect(l.x - 14, l.y - 14, 28, 28);
+    ctx.fillStyle = '#7dd3fc'; ctx.font = '10px monospace'; ctx.fillText('LOCKER', l.x - 18, l.y - 18);
+  });
+
+  // Relays
+  state.relays.forEach((r, idx) => {
+    ctx.fillStyle = r.on ? '#22c55e' : '#f59e0b';
+    ctx.fillRect(r.x - 11, r.y - 11, 22, 22);
+    ctx.fillStyle = '#fff'; ctx.font = '10px monospace'; ctx.fillText('R' + (idx+1), r.x - 6, r.y + 4);
+  });
+
+  // Exit Airlock
+  const ready = state.relays.every(r => r.on);
+  ctx.fillStyle = ready ? '#22c55e' : '#334155';
+  ctx.fillRect(state.exit.x - 18, state.exit.y - 26, 36, 52);
+  ctx.fillStyle = '#fff'; ctx.font = '10px monospace'; ctx.fillText('EXIT', state.exit.x - 12, state.exit.y + 4);
+
+  // BP_MonkeyMan
+  ctx.fillStyle = ai.mode === 'CHASE' ? '#ef4444' : '#f97316';
+  ctx.beginPath(); ctx.arc(ai.x, ai.y, ai.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fca5a5'; ctx.font = '10px monospace'; ctx.fillText(ai.mode, ai.x - 18, ai.y - 17);
+
+  // Player
+  if (!p.hidden) {
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // Darkness mask + Flashlight Cone
+  ctx.save();
+  ctx.fillStyle = 'rgba(2, 5, 10, 0.88)';
+  ctx.beginPath();
+  ctx.rect(0, 0, 900, 520);
+  // Subtle close aura around player
+  ctx.moveTo(p.x + 55, p.y);
+  ctx.arc(p.x, p.y, 55, 0, Math.PI * 2, true);
+  if (p.light && !p.hidden) {
+    const spread = 0.42, reach = 320;
+    ctx.moveTo(p.x, p.y);
+    ctx.arc(p.x, p.y, reach, p.ang - spread, p.ang + spread, false);
+    ctx.closePath();
+  }
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
+function drawBlackwood() {
+  const p = state.p, ai = state.ai;
+  ctx.fillStyle = '#07120c'; ctx.fillRect(0, 0, 900, 520);
+  // Trees
+  state.trees.forEach(tr => {
+    ctx.fillStyle = '#113322';
+    ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1f5438'; ctx.stroke();
+  });
+  // Items
+  state.items.forEach(it => {
+    if (!it.got) {
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(it.x - 9, it.y - 9, 18, 18);
+      ctx.fillStyle = '#fde68a'; ctx.font = '10px monospace'; ctx.fillText(it.name, it.x - 14, it.y - 14);
+    }
+  });
+  // Firewatch Tower
+  ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+  ctx.strokeRect(state.tower.x - 24, state.tower.y - 24, 48, 48);
+  ctx.fillStyle = '#4ade80'; ctx.font = '10px monospace'; ctx.fillText('TOWER', state.tower.x - 16, state.tower.y + 4);
+  // Flares
+  state.flares.forEach(f => {
+    const g = ctx.createRadialGradient(f.x, f.y, 4, f.x, f.y, 120);
+    g.addColorStop(0, 'rgba(239,68,68,0.8)'); g.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, 120, 0, Math.PI * 2); ctx.fill();
+  });
+  // Stalker & Player
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(ai.x, ai.y, ai.r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+
+  // Fog shroud
+  ctx.save();
+  ctx.fillStyle = 'rgba(2, 6, 4, 0.87)';
+  ctx.beginPath(); ctx.rect(0, 0, 900, 520);
+  ctx.moveTo(p.x + 125, p.y); ctx.arc(p.x, p.y, 125, 0, Math.PI * 2, true);
+  state.flares.forEach(f => { ctx.moveTo(f.x + 135, f.y); ctx.arc(f.x, f.y, 135, 0, Math.PI * 2, true); });
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
+function drawPeriphery() {
+  const p = state.p, en = state.entity;
+  // Hallway walls & floor
+  ctx.fillStyle = '#0e0c18'; ctx.fillRect(0, 120, 900, 270);
+  ctx.fillStyle = '#1c182e'; ctx.fillRect(0, 390, 900, 130);
+  ctx.strokeStyle = '#6366f1'; ctx.beginPath(); ctx.moveTo(0, 390); ctx.lineTo(900, 390); ctx.stroke();
+
+  // Exit Door
+  const allGot = state.fuses.every(f => f.got);
+  ctx.fillStyle = allGot ? '#14532d' : '#1e1b2e';
+  ctx.fillRect(state.exitX - 20, 290, 40, 100);
+  ctx.strokeStyle = allGot ? '#22c55e' : '#64748b'; ctx.strokeRect(state.exitX - 20, 290, 40, 100);
+  ctx.fillStyle = '#fff'; ctx.font = '11px monospace'; ctx.fillText('EXIT', state.exitX - 13, 280);
+
+  // Fuses
+  state.fuses.forEach((f, i) => {
+    if (!f.got) {
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(f.x - 8, 366, 16, 24);
+      ctx.fillStyle = '#fde68a'; ctx.font = '10px monospace'; ctx.fillText('FUSE ' + (i+1), f.x - 18, 355);
+    }
+  });
+
+  // Peripheral Entity
+  if (en.active) {
+    ctx.fillStyle = 'rgba(239, 68, 68, 0.85)';
+    ctx.fillRect(en.x - 14, 280, 28, 110);
+    ctx.fillStyle = '#fff'; ctx.fillRect(en.x - 6, 300, 4, 4); ctx.fillRect(en.x + 3, 300, 4, 4);
+  }
+
+  // Player silhouette
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(p.x - 12, 315, 24, 75);
+  // Directional Flashlight Cone
+  ctx.save();
+  ctx.fillStyle = 'rgba(254, 243, 199, 0.16)';
+  ctx.beginPath();
+  ctx.moveTo(p.x, 340);
+  ctx.lineTo(p.x + p.dir * 260, 250);
+  ctx.lineTo(p.x + p.dir * 260, 410);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+
+  // Sanity vignette
+  const dmg = (100 - p.sanity) / 100;
+  if (dmg > 0.05) {
+    ctx.fillStyle = `rgba(180, 20, 40, ${dmg * 0.45})`;
+    ctx.fillRect(0, 0, 900, 520);
+  }
+}
+
+function drawMaintenance() {
+  ctx.fillStyle = state.breachState === 'WARNING' ? '#1f0909' : '#0b0906';
+  ctx.fillRect(0, 0, 900, 520);
+  ctx.fillStyle = '#f59e0b'; ctx.font = 'bold 16px monospace';
+  ctx.fillText('CENTRAL SHIFT TERMINAL // SECTOR UTILITY DECK', 70, 54);
+  ctx.fillStyle = state.doorSealed ? '#38bdf8' : (state.breachState === 'WARNING' ? '#ef4444' : '#22c55e');
+  ctx.font = 'bold 14px monospace';
+  ctx.fillText(state.doorSealed ? '[ BLAST DOORS SEALED ]' : (state.breachState === 'WARNING' ? '!!! OVERHEAD DUCT BREACH IMMINENT !!!' : '[ DUCTS NOMINAL ]'), 70, 82);
+
+  state.wings.forEach((w, i) => {
+    ctx.fillStyle = w.prog >= 100 ? '#0f291c' : (state.activeWing === i && mouse.down ? '#261b0c' : '#14110c');
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeStyle = w.prog >= 100 ? '#22c55e' : '#f59e0b';
+    ctx.lineWidth = 2; ctx.strokeRect(w.x, w.y, w.w, w.h);
+    ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 14px monospace';
+    ctx.fillText(w.name, w.x + 18, w.y + 36);
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(w.x + 18, w.y + 62, w.w - 36, 24);
+    ctx.fillStyle = w.prog >= 100 ? '#22c55e' : '#f59e0b';
+    ctx.fillRect(w.x + 18, w.y + 62, (w.w - 36) * (w.prog / 100), 24);
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '12px monospace';
+    ctx.fillText(w.prog >= 100 ? 'STABILIZED' : `REPAIR: ${Math.round(w.prog)}% (HOLD CLICK)`, w.x + 18, w.y + 108);
+  });
+
+  // Power reserve bar
+  ctx.fillStyle = '#94a3b8'; ctx.font = '12px monospace';
+  ctx.fillText('BLAST DOOR POWER RESERVE (HOLD SPACE TO SEAL):', 70, 455);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(70, 468, 760, 20);
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(70, 468, 760 * (state.power / 100), 20);
+}
+
+function drawSubCranial() {
+  const p = state.p, segs = state.segments;
+  // 1-bit stark limestone solid walls
+  ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, 900, 520);
+  ctx.fillStyle = '#e4e4e7';
+  // Top rock mass
+  ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(900, 0);
+  for (let i = segs.length - 1; i >= 0; i--) ctx.lineTo(segs[i].x, segs[i].top);
+  ctx.closePath(); ctx.fill();
+  // Bottom rock mass
+  ctx.beginPath(); ctx.moveTo(0, 520); ctx.lineTo(900, 520);
+  for (let i = segs.length - 1; i >= 0; i--) ctx.lineTo(segs[i].x, segs[i].bot);
+  ctx.closePath(); ctx.fill();
+
+  // Goal marker
+  ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(860, 185); ctx.lineTo(860, 325); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Player (shrinks visibly when exhaling!)
+  ctx.fillStyle = p.exhaling ? '#a1a1aa' : '#ffffff';
+  ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+
+  // Tunnel-vision darkness based on Panic
+  const vision = Math.max(55, 220 - p.panic * 1.5);
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.94)';
+  ctx.beginPath(); ctx.rect(0, 0, 900, 520);
+  ctx.moveTo(p.x + vision, p.y); ctx.arc(p.x, p.y, vision, 0, Math.PI * 2, true);
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
+// Auto-launch slice if opened via play.html#sector9 etc.
+(function checkHashLaunch() {
+  const valid = ['sector9', 'blackwood', 'periphery', 'maintenance', 'subcranial'];
+  const h = (window.location.hash || '').replace('#', '').toLowerCase();
+  if (valid.includes(h)) startGame(h);
+})();
+</script>
+</body>
+</html>
