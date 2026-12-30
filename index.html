@@ -2233,6 +2233,93 @@
       }
     }
 
+
+    .vault-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .vault-card {
+      border: 1px solid var(--border);
+      background: rgba(11, 18, 14, 0.88);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.26s var(--ease-out), border-color 0.22s ease, background 0.22s ease;
+    }
+
+    .vault-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--green);
+      background: var(--bg-panel-hover);
+    }
+
+    .vault-card.amber-edge { border-left: 3px solid var(--amber); }
+    .vault-card.red-edge { border-left: 3px solid var(--red); }
+    .vault-card.green-edge { border-left: 3px solid var(--green); }
+
+    .vault-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .vault-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      margin-top: 16px;
+    }
+
+    .dl-chip-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: rgba(7, 11, 8, 0.85);
+      transition: all 0.2s ease;
+    }
+
+    .dl-chip-link:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-dim);
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border: 1px solid rgba(255,255,255,0.28);
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @media (max-width: 780px) {
+      .vault-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2269,13 +2356,14 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#sector9" data-sfx>Sector 9</a></li>
         <li><a href="#works" data-sfx>Projects</a></li>
+        <li><a href="#stories" data-sfx>Stories &amp; GDDs</a></li>
         <li><a href="#skills" data-sfx>Skills</a></li>
         <li><a href="#architecture" data-sfx>Systems</a></li>
         <li><a href="#contact" data-sfx>Contact</a></li>
       </ul>
 
       <div class="nav-controls">
-        <a class="ctrl-chip nav-github-chip" id="nav-github-link" href="https://github.com/Mahir4905" target="_blank" rel="noopener" title="Open GitHub Profile (Mahir4905)" data-sfx>GITHUB</a>
+        <a class="ctrl-chip nav-github-chip" id="nav-github-link" href="https://github.com/Mahir4905/Mahir4905.github.io" target="_blank" rel="noopener" title="Open GitHub Repository (Mahir4905/Mahir4905.github.io)" data-sfx>GITHUB REPO</a>
         <button class="ctrl-chip is-on" id="toggle-crt" type="button" title="Toggle subtle CRT scanlines">CRT: ON</button>
         <button class="ctrl-chip" id="toggle-sfx" type="button" title="Toggle synthesized terminal UI audio">SFX: OFF</button>
         <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle menu">MENU</button>
@@ -2444,10 +2532,14 @@
                 <span class="btn-prefix">&gt;</span>
                 <span class="btn-label">&#9654; Launch 5-Min Playable Build</span>
               </button>
-              <button type="button" class="btn" onclick="openDossier('sector9')" data-sfx>
+              <button type="button" class="btn btn-amber" data-launch="sector9gdd" data-sfx>
                 <span class="btn-prefix">&gt;</span>
-                <span class="btn-label">Read Technical Dossier</span>
+                <span class="btn-label">Read Full GDD</span>
               </button>
+              <a class="btn" href="SECTOR_9_GDD_Styled-v2.docx" download data-sfx>
+                <span class="btn-prefix">&gt;</span>
+                <span class="btn-label">&#8595; Download GDD (.DOCX)</span>
+              </a>
             </div>
 
             <div class="pillar-list">
@@ -2844,6 +2936,98 @@
       </div>
     </section>
 
+
+    <div class="section-divider"></div>
+
+    <!-- ============================================================
+         SECTION 02B: FUTURE GAME STORIES & OFFICIAL GDD VAULT
+         ============================================================ -->
+    <section id="stories">
+      <div class="container">
+        <div class="sec-head reveal">
+          <div>
+            <span class="sec-tag">// 02B — NARRATIVE PIPELINE &amp; DOCUMENTATION VAULT</span>
+            <h2 class="sec-title">Future Game Stories &amp; GDDs</h2>
+          </div>
+          <div class="sec-meta">ORIGINAL HORROR CONCEPTS · FULL READERS &amp; DOWNLOADS</div>
+        </div>
+
+        <div class="vault-grid">
+          <!-- Vault 1: SECTOR 9 Official GDD -->
+          <article class="vault-card green-edge reveal">
+            <div>
+              <div class="vault-meta">
+                <span style="color: var(--green);">FLAGSHIP GDD // DOC-REF: S9-GDD-04</span>
+                <span class="work-status in-dev">UE 5.7.4</span>
+              </div>
+              <h3 class="work-title">SECTOR 9 — Official Game Design Document</h3>
+              <p class="work-desc">
+                Complete 7-section production specification covering High Concept &amp; 4 Pillars, the 4-Map Zero-Flash Pipeline, Core Loop, Stalker AI Catch Protocol, 6-module Haunt Manager, CRT UI Engineering Standards, and Development Roadmap.
+              </p>
+            </div>
+            <div class="vault-actions">
+              <button type="button" class="play-chip-btn" data-launch="sector9gdd" data-sfx>&#9654; Read Full GDD</button>
+              <a class="dl-chip-link" href="SECTOR_9_GDD_Styled-v2.docx" download data-sfx>&#8595; Download DOCX</a>
+            </div>
+          </article>
+
+          <!-- Vault 2: PRIMATE (Future Game Story + GDD/LDD) -->
+          <article class="vault-card amber-edge reveal">
+            <div>
+              <div class="vault-meta">
+                <span style="color: var(--amber);">FUTURE GAME // MAY 2001 NEW DELHI</span>
+                <span class="work-status in-dev">GDD + ACT II LDD</span>
+              </div>
+              <h3 class="work-title">PRIMATE — Episodic Horror GDD &amp; LDD</h3>
+              <p class="work-desc">
+                Grounded in the May 2001 New Delhi/Noida <em>Kala Bandar</em> (&ldquo;Monkey Man&rdquo;) panic. Includes the complete 4-Act story of Akshay, Choice-Driven 3-Ending Matrix, Act II Noida Colony Level Blueprint, streamlined dinner ritual, and Sound Design Bible.
+              </p>
+            </div>
+            <div class="vault-actions">
+              <button type="button" class="play-chip-btn amber" data-launch="primate" data-sfx>&#9654; Read Full GDD &amp; Map</button>
+              <a class="dl-chip-link" href="PRIMATE_Portfolio_GDD_LDD.docx" download data-sfx>&#8595; Download DOCX</a>
+            </div>
+          </article>
+
+          <!-- Vault 3: THE INHERITOR (Future Game Story) -->
+          <article class="vault-card red-edge reveal">
+            <div>
+              <div class="vault-meta">
+                <span style="color: var(--red);">FUTURE GAME // MOUNT VESPER ANNEX</span>
+                <span class="work-status">4-ACT STORY TREATMENT</span>
+              </div>
+              <h3 class="work-title">THE INHERITOR — Narrative Treatment</h3>
+              <p class="work-desc">
+                Audio archivist Rohan Sen infiltrates a condemned clinical annex before dawn—only to discover Subject Zero&rsquo;s <code>Noctilux-9</code> parasite uses his own sustained terror to transform him into the next blind, echolocating apex predator.
+              </p>
+            </div>
+            <div class="vault-actions">
+              <button type="button" class="play-chip-btn crimson" data-launch="inheritor" data-sfx>&#9654; Read Full Story</button>
+              <a class="dl-chip-link" href="The_Inheritor_Narrative_Treatment.pdf" target="_blank" rel="noopener" data-sfx>&#8595; Open / Save PDF</a>
+            </div>
+          </article>
+
+          <!-- Vault 4: PROJECT ATAVUS (Future Game Story) -->
+          <article class="vault-card red-edge reveal">
+            <div>
+              <div class="vault-meta">
+                <span style="color: var(--red);">FUTURE GAME // NALLAMALA PRIMATE LAB</span>
+                <span class="work-status">3-STAGE REGRESSION</span>
+              </div>
+              <h3 class="work-title">PROJECT ATAVUS — Narrative Treatment</h3>
+              <p class="work-desc">
+                Found-footage body horror following reporter Karan Verma through three brutal biological regression stages—from hair and primitive claws, to complete neocortical loss, to a cannibalistic ape exposed only when rescuers rewind his bloodied camcorder.
+              </p>
+            </div>
+            <div class="vault-actions">
+              <button type="button" class="play-chip-btn crimson" data-launch="atavus" data-sfx>&#9654; Read Full Story</button>
+              <a class="dl-chip-link" href="Project_Atavus_Narrative_Treatment.pdf" target="_blank" rel="noopener" data-sfx>&#8595; Open / Save PDF</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <div class="section-divider"></div>
 
     <!-- ============================================================
@@ -3196,21 +3380,29 @@
               <span>EMAIL // DIRECT TRANSMISSION</span>
               <span class="c-tag" id="email-display">mahirmeshram4@gmail.com</span>
             </a>
-            <a class="contact-row" id="link-github" href="https://github.com/Mahir4905" target="_blank" rel="noopener" data-sfx>
-              <span>GITHUB // MAHIR4905 PROFILE</span>
-              <span class="c-tag">GITHUB.COM/MAHIR4905 &rarr;</span>
+            <a class="contact-row" id="link-github" href="https://github.com/Mahir4905/Mahir4905.github.io" target="_blank" rel="noopener" data-sfx>
+              <span>GITHUB // PORTFOLIO REPOSITORY</span>
+              <span class="c-tag">MAHIR4905.GITHUB.IO REPO &rarr;</span>
             </a>
             <a class="contact-row" id="link-live" href="https://mahir4905.github.io" target="_blank" rel="noopener" data-sfx>
-              <span>PORTFOLIO // LIVE GITHUB PAGES</span>
+              <span>LIVE WEBSITE // GITHUB PAGES</span>
               <span class="c-tag">MAHIR4905.GITHUB.IO &rarr;</span>
             </a>
-            <a class="contact-row" id="link-primate-gdd" href="PRIMATE_Portfolio_GDD_LDD.pdf" target="_blank" rel="noopener" data-sfx>
-              <span>PRIMATE // PORTFOLIO GDD &amp; LDD</span>
-              <span class="c-tag">PDF DOSSIER &rarr;</span>
+            <a class="contact-row" id="link-gdd" href="SECTOR_9_GDD_Styled-v2.docx" download data-sfx>
+              <span>SECTOR 9 // OFFICIAL GDD</span>
+              <span class="c-tag">DOCX &rarr;</span>
             </a>
-            <a class="contact-row" id="link-gdd" href="SECTOR_9_GDD_Styled-v2.docx" target="_blank" rel="noopener" data-sfx>
-              <span>SECTOR 9 // GAME DESIGN DOC</span>
-              <span class="c-tag">DOCX / PDF &rarr;</span>
+            <a class="contact-row" id="link-primate-gdd" href="PRIMATE_Portfolio_GDD_LDD.docx" download data-sfx>
+              <span>PRIMATE // STORY, GDD &amp; LDD</span>
+              <span class="c-tag">DOCX &rarr;</span>
+            </a>
+            <a class="contact-row" id="link-inheritor-pdf" href="The_Inheritor_Narrative_Treatment.pdf" target="_blank" rel="noopener" data-sfx>
+              <span>THE INHERITOR // FUTURE STORY</span>
+              <span class="c-tag">PDF &rarr;</span>
+            </a>
+            <a class="contact-row" id="link-atavus-pdf" href="Project_Atavus_Narrative_Treatment.pdf" target="_blank" rel="noopener" data-sfx>
+              <span>PROJECT ATAVUS // FUTURE STORY</span>
+              <span class="c-tag">PDF &rarr;</span>
             </a>
           </div>
         </div>
@@ -3328,10 +3520,12 @@
        ============================================================ */
     const PORTFOLIO_CONFIG = {
       email: "mahirmeshram4@gmail.com",
-      githubUrl: "https://github.com/Mahir4905",
+      githubUrl: "https://github.com/Mahir4905/Mahir4905.github.io",
       liveSiteUrl: "https://mahir4905.github.io",
-      primateGddUrl: "PRIMATE_Portfolio_GDD_LDD.pdf",
-      gddUrl: "SECTOR_9_GDD_Styled-v2.docx"
+      gddUrl: "SECTOR_9_GDD_Styled-v2.docx",
+      primateGddUrl: "PRIMATE_Portfolio_GDD_LDD.docx",
+      inheritorPdfUrl: "The_Inheritor_Narrative_Treatment.pdf",
+      atavusPdfUrl: "Project_Atavus_Narrative_Treatment.pdf"
     };
 
     /* ============================================================
@@ -3347,8 +3541,10 @@
       document.getElementById("link-github").href = PORTFOLIO_CONFIG.githubUrl;
       document.getElementById("nav-github-link").href = PORTFOLIO_CONFIG.githubUrl;
       document.getElementById("link-live").href = PORTFOLIO_CONFIG.liveSiteUrl;
-      document.getElementById("link-primate-gdd").href = PORTFOLIO_CONFIG.primateGddUrl;
       document.getElementById("link-gdd").href = PORTFOLIO_CONFIG.gddUrl;
+      document.getElementById("link-primate-gdd").href = PORTFOLIO_CONFIG.primateGddUrl;
+      document.getElementById("link-inheritor-pdf").href = PORTFOLIO_CONFIG.inheritorPdfUrl;
+      document.getElementById("link-atavus-pdf").href = PORTFOLIO_CONFIG.atavusPdfUrl;
 
       // Dismiss fast boot screen
       setTimeout(() => {
@@ -4450,6 +4646,12 @@
         arcadeObjEl.innerHTML = "<strong>TREATMENT:</strong> Full Found-Footage Story (Karan Verma) &amp; 3-Stage Primitive Regression Mechanics.";
         arcadeHintEl.textContent = "Switch Tabs Above · Scroll to Read Full Narrative &amp; Stages";
         activeGameInstance = createStoryDossierReader(arcadeCustomUI, "atavus");
+      } else if (key === "sector9gdd") {
+        arcadeBadge.textContent = "OFFICIAL GDD // S9-GDD-04";
+        arcadeTitle.textContent = "SECTOR 9 // GAME DESIGN DOCUMENT";
+        arcadeObjEl.innerHTML = "<strong>OFFICIAL GDD:</strong> Sections 01–07 · Pillars, 4-Map Flow, Stalker AI, Haunt Manager, UI/Audio &amp; Roadmap.";
+        arcadeHintEl.textContent = "Switch Tabs Above · Click Download DOCX to Save Official File";
+        activeGameInstance = createStoryDossierReader(arcadeCustomUI, "sector9gdd");
       }
     }
 
@@ -6956,7 +7158,7 @@
         if (activeTab === "tab1") {
           body = `
             <div class="story-hero-banner">
-              <div class="sec-tag" style="margin-bottom:4px;">// MAY 2001 — NEW DELHI &amp; NOIDA // EPISODIC PSYCHOLOGICAL HORROR</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;"><span class="sec-tag" style="margin:0;">// MAY 2001 — NEW DELHI &amp; NOIDA // EPISODIC HORROR</span><a class="dl-chip-link" href="PRIMATE_Portfolio_GDD_LDD.docx" download>&#8595; Download DOCX</a></div>
               <h3 style="font-family:var(--font-display);font-size:1.25rem;letter-spacing:0.16em;font-weight:400;margin-bottom:8px;">PRIMATE — THE KALA BANDAR PANIC</h3>
               <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">Inspired by the real May 2001 New Delhi &ldquo;Monkey Man&rdquo; hysteria. Grounded in peak-summer heatwaves, nightly power cuts, flat rooftops, and mundane student routines where a single testimony choice decides whether Akshay survives the night.</p>
               <div class="story-meta-strip">
@@ -7058,7 +7260,7 @@
         if (activeTab === "tab1") {
           body = `
             <div class="story-hero-banner crimson">
-              <div class="sec-tag" style="margin-bottom:4px;color:var(--red);">// OUTLAST × DYING LIGHT PSYCHOLOGICAL TRANSFORMATION HORROR</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;"><span class="sec-tag" style="margin:0;color:var(--red);">// OUTLAST × DYING LIGHT TRANSFORMATION HORROR</span><a class="dl-chip-link" href="The_Inheritor_Narrative_Treatment.pdf" target="_blank" rel="noopener">&#8595; Open / Save PDF</a></div>
               <h3 style="font-family:var(--font-display);font-size:1.25rem;letter-spacing:0.16em;font-weight:400;margin-bottom:8px;">THE INHERITOR</h3>
               <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">Hours before the condemned Mount Vesper Clinical Annex is sealed with concrete at dawn, freelance audio archivist <strong>Rohan Sen</strong> breaks in after receiving an anonymous cassette—only to discover that <strong>Subject Zero</strong> is not hunting him to kill him. It is using his own lucid terror to finish carving him into its replacement.</p>
               <div class="story-meta-strip">
@@ -7126,7 +7328,7 @@
         if (activeTab === "tab1") {
           body = `
             <div class="story-hero-banner crimson">
-              <div class="sec-tag" style="margin-bottom:4px;color:var(--red);">// FOUND-FOOTAGE BODY HORROR // NALLAMALA HILLS PRIMATE LAB</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;"><span class="sec-tag" style="margin:0;color:var(--red);">// FOUND-FOOTAGE BODY HORROR // NALLAMALA LABS</span><a class="dl-chip-link" href="Project_Atavus_Narrative_Treatment.pdf" target="_blank" rel="noopener">&#8595; Open / Save PDF</a></div>
               <h3 style="font-family:var(--font-display);font-size:1.25rem;letter-spacing:0.16em;font-weight:400;margin-bottom:8px;">PROJECT ATAVUS — GENETIC REGRESSION TRIALS</h3>
               <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">Investigative journalist <strong>Karan Verma</strong> slips beneath the razor wire of an abandoned primate institute with a night-vision camcorder to expose illegal human regression experiments—only to be injected by chief geneticist <strong>Dr. Vivek Deshmukh</strong> and forced through all three stages of humanity&rsquo;s brutal de-evolution.</p>
               <div class="story-meta-strip">
@@ -7198,8 +7400,98 @@
         });
       }
 
+      function renderSector9GDD() {
+        const tabs = `
+          <div class="lab-tabs">
+            <button type="button" class="lab-tab ${activeTab==='tab1'?'active':''}" data-stab="tab1">01 // High Concept, Pillars &amp; 4-Map Flow</button>
+            <button type="button" class="lab-tab ${activeTab==='tab2'?'active':''}" data-stab="tab2">02 // Core Loop, Stalker AI &amp; Haunt Manager</button>
+            <button type="button" class="lab-tab ${activeTab==='tab3'?'active':''}" data-stab="tab3">03 // UI/UX Palette, Audio, Blueprints &amp; Roadmap</button>
+          </div>`;
+
+        let body = "";
+        if (activeTab === "tab1") {
+          body = `
+            <div class="story-hero-banner green">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
+                <span class="sec-tag" style="margin:0;">// DOC-REF: S9-GDD-04 · UNREAL ENGINE 5.7.4</span>
+                <a class="dl-chip-link" href="SECTOR_9_GDD_Styled-v2.docx" download>&#8595; Download Official DOCX</a>
+              </div>
+              <h3 style="font-family:var(--font-display);font-size:1.25rem;letter-spacing:0.16em;font-weight:400;margin-bottom:8px;">SECTOR 9 — OFFICIAL GAME DESIGN DOCUMENT</h3>
+              <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;">Stranded on a late-night shift inside a failing industrial facility, a lone maintenance technician must restore auxiliary power relays and reboot locked-down terminals while stalked by an unseen presence—and an environment that subtly shifts whenever they look away.</p>
+              <div class="story-meta-strip">
+                <div class="story-meta-pill"><span>GENRE / TONE</span>Psychological Survival Horror · Analog CRT</div>
+                <div class="story-meta-pill"><span>ENGINE / PLATFORM</span>Unreal Engine 5.7.4 · PC (Windows)</div>
+                <div class="story-meta-pill"><span>REFERENCES</span>Alien: Isolation · Dead Space · Mortuary Asst.</div>
+              </div>
+            </div>
+
+            <div class="story-chapter">
+              <div class="story-chapter-head"><span>SECTION 01 // FOUR CORE DESIGN PILLARS</span><span class="tech-tag accent">IN DEVELOPMENT</span></div>
+              <div class="story-grid-3" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                <div class="story-stage-card"><h4 style="color:var(--green);">01 // DREAD OVER SPAM JUMPSCARES</h4><p>Tension is built through peripheral anomalies, phantom audio, and environmental gaslighting; direct jumpscares are earned consequences of failing stealth/awareness.</p></div>
+                <div class="story-stage-card"><h4 style="color:var(--amber);">02 // RESOURCE VULNERABILITY</h4><p>Sprinting drains stamina and the flashlight drains battery, forcing constant trade-offs between visibility, speed, and exposure.</p></div>
+                <div class="story-stage-card"><h4 style="color:var(--green);">03 // INDUSTRIAL TANGIBILITY</h4><p>Every interface, terminal, breaker, and transition behaves like aging 1980s analog facility hardware rather than a modern video game overlay.</p></div>
+                <div class="story-stage-card"><h4 style="color:var(--text);">04 // SEAMLESS IMMERSION</h4><p>Zero jarring scene cuts—menus, cutscenes, and gameplay flow through synchronized fade-to-black camera and audio transitions.</p></div>
+              </div>
+            </div>
+
+            <div class="story-chapter">
+              <div class="story-chapter-head"><span>SECTION 02 // FOUR-MAP SEAMLESS TRANSITION PIPELINE</span><span class="tech-tag">ZERO-FLASH FADES</span></div>
+              <p><strong>01. L_MainMenu</strong> (<code>GM_MainMenu</code> / <code>WBP_MainMenu</code>): Live 3D facility camera (<code>CAM_MainMenu</code>) with left-aligned CRT terminal menu (<code>START SHIFT</code>, <code>DISCONNECT</code>) &rarr; UMG <code>FadeOutMenu</code> + <code>Start Camera Fade (1.0s)</code>.</p>
+              <p><strong>02. L_BusStopIntro</strong> (<code>GM_MainMenu</code> / <code>LS_BusStopIntro</code>): Atmospheric arrival at an isolated night bus stop establishing dread and solitude &rarr; <code>Set Manual Camera Fade (1.0)</code> + Sequencer <code>Keep State</code>.</p>
+              <p><strong>03. L_BusIntro</strong> (<code>GM_MainMenu</code> / <code>LS_BusIntro</code>): Night bus ride toward the facility with dynamic night/lightning lighting &rarr; Sequencer <code>Fade Track (1.0, Keep State)</code> &rarr; <code>Open Level</code>.</p>
+              <p><strong>04. Lvl_FirstPerson</strong> (<code>BP_FirstPersonCharacter</code>): Full player control; power restoration, stalking AI, and Haunt Manager events &rarr; <code>Start Camera Fade (1.0 &rarr; 0.0, 1.5s)</code> + <code>WBP_HUD</code> 0.8s fade-in.</p>
+            </div>`;
+        } else if (activeTab === "tab2") {
+          body = `
+            <div class="story-chapter">
+              <div class="story-chapter-head"><span>SECTION 03 // CORE LOOP &amp; PLAYER MECHANICS</span><span class="tech-tag accent">BP_FIRSTPERSONCHARACTER</span></div>
+              <p><strong>Core Loop:</strong> 01 Orient &amp; Explore &rarr; 02 Manage Resources (Battery vs. Stamina) &rarr; 03 Flip <code>RelayBreaker</code> units &amp; access <code>BP_RebootTerminal</code> &rarr; 04 Survive Haunt Manager &amp; Stalker escalation.</p>
+              <p><strong>Stamina (<code>StaminaTick</code> 0.025s):</strong> <code>NOMINAL</code> (&gt;40% CRT Green, dims to 0.35 opacity when full) · <code>STRAINED</code> (16–40% Amber) · <code>EXHAUSTED</code> (&le;15% Red, sprint locked until recovery).</p>
+              <p><strong>Flashlight (<code>DrainFlashlight</code>):</strong> Healthy (&gt;40% Green) · Caution (21–40% Amber) · Critical (&le;20% Red + looping <code>LowBatteryBlink</code> animation and beam instability). <strong>Pause (<code>IA_Pause</code>):</strong> Escape/P with <code>Trigger When Paused</code>, Slate-timed <code>FadeInPause</code> (0.25s Cubic Auto), and <code>Bind to Animation Finished</code> cleanup.</p>
+            </div>
+
+            <div class="story-chapter">
+              <div class="story-chapter-head"><span>SECTION 04 // STALKER AI &amp; HAUNT MANAGER DIRECTOR</span><span class="tech-tag" style="border-color:var(--red);color:var(--red);">PSYCHOLOGICAL HORROR</span></div>
+              <p><strong>Stalker States:</strong> <code>PatrolNearPlayer</code> (adjacent corridors without unfair teleportation) &amp; <code>HuntPlayer</code> (triggered on sightline or noise/objective escalation).</p>
+              <div class="story-quote"><strong>Catch / Ambush Protocol:</strong> 01 Lockout (hide WBP_HUD + Disable Input) &rarr; 02 Focal Snap (0.12s Cubic blend to <code>JumpscareCam</code> + <code>ScareLight</code>) &rarr; 03 Impact (lunge anim, sub-bass stinger, <code>CS_Jumpscare</code> Perlin Noise shake 0.85s) &rarr; 04 Blackout (sharp 0.08s cut to black).</div>
+              <p><strong>Haunt Manager Modules:</strong> <code>BP_SubtleScare</code> (ambient anomalies) · <code>BP_PhantomSteps</code> (3D footsteps behind walls/ceilings) · <strong>Off-Screen Prop Shifts</strong> (outside camera frustum) · <strong>Window Peek Scares</strong> · <strong>Live CCTV Silhouette Glitches</strong> · <code>BP_CorridorScare</code> (0.15s silence beat + 0.45s apparition flash + 0.45 camera shake).</p>
+            </div>`;
+        } else {
+          body = `
+            <div class="story-chapter">
+              <div class="story-chapter-head"><span>SECTION 06 // CRT UI PALETTE, TYPOGRAPHY &amp; AUDIO</span><span class="tech-tag accent">EVENT-DRIVEN UMG</span></div>
+              <div class="story-grid-3">
+                <div class="story-stage-card">
+                  <h4 style="color:var(--green);">ANALOG COLOR PALETTE</h4>
+                  <p><span class="swatch-dot" style="background:#D8DDD6;"></span><code>#D8DDD6</code> Primary Text<br><span class="swatch-dot" style="background:#6CFF9E;"></span><code>#6CFF9E</code> CRT Green Accent<br><span class="swatch-dot" style="background:#1E422C;"></span><code>#1E422C</code> 1px Terminal Border<br><span class="swatch-dot" style="background:#F2A93B;"></span><code>#F2A93B</code> Caution Amber<br><span class="swatch-dot" style="background:#E0483E;"></span><code>#E0483E</code> Critical Danger Red</p>
+                </div>
+                <div class="story-stage-card">
+                  <h4 style="color:var(--amber);">UI &amp; TYPOGRAPHY</h4>
+                  <p><strong>Headers:</strong> Michroma (ALL CAPS)<br><strong>HUD / Buttons:</strong> Share Tech Mono / Chakra Petch<br><strong>VHS Stamps:</strong> VT323<br><strong>Engineering:</strong> Zero per-frame bindings; strictly event-driven via <code>UpdateBattery</code> &amp; <code>UpdateStamina</code> with <code>Clamp (Float)</code>.</p>
+                </div>
+                <div class="story-stage-card">
+                  <h4 style="color:var(--text);">AUDIO DIRECTION</h4>
+                  <p><strong>Bed:</strong> HVAC drone, electrical hum, structural creaks.<br><strong>Diegetic UI:</strong> Relay clicks flagged <code>Is UI Sound = True</code>.<br><strong>Scares:</strong> Mandatory 0.15–0.3s silence drop before layered 3D stingers &amp; sub-bass hits.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="story-chapter">
+              <div class="story-chapter-head"><span>SECTION 07 // PRODUCTION ROADMAP</span><span class="tech-tag amber">MILESTONES</span></div>
+              <p><strong>[ACTIVE // ALPHA CORE]:</strong> 4-map seamless transition pipeline, <code>WBP_MainMenu</code> &amp; <code>WBP_PauseMenu</code>, event-driven CRT <code>WBP_HUD</code>, Monster AI states, Haunt Manager prototypes, and intro cutscenes.</p>
+              <p><strong>[IN PROGRESS // POLISH &amp; TEASER]:</strong> Finalizing battery/stamina color sync, integrating camera-lock &amp; corridor jumpscares, recording official gameplay teaser, and sourcing protagonist voice acting.</p>
+              <p><strong>[QUEUED // BETA &amp; RELEASE]:</strong> Full objective-to-ending loop, death/win screens, spatial sound pass, packaged Windows build, and interactive promotional website launch.</p>
+            </div>`;
+        }
+
+        container.innerHTML = tabs + `<div class="story-reader-wrap">${body}</div>`;
+        bindStoryTabs();
+      }
+
       function render() {
-        if (key === "primate") renderPrimate();
+        if (key === "sector9gdd") renderSector9GDD();
+        else if (key === "primate") renderPrimate();
         else if (key === "inheritor") renderInheritor();
         else renderAtavus();
       }
